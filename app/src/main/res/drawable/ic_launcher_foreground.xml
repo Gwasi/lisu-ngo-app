@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Two bubbles: the answer and the correction you can make to it, which is what the app is.
+     Not a Lisu letter, because a glyph in an icon would be unreadable at launcher size. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,32 h28 a7,7 0 0 1 7,7 v17 a7,7 0 0 1 -7,7 h-16 l-11,10 v-10 h-1 a7,7 0 0 1 -7,-7 v-17 a7,7 0 0 1 7,-7 z" />
+    <path
+        android:fillColor="#DFF3EE"
+        android:pathData="M58,57 h15 a7,7 0 0 1 7,7 v11 a7,7 0 0 1 -7,7 h-3 v9 l-10,-9 h-2 a7,7 0 0 1 -7,-7 v-11 a7,7 0 0 1 7,-7 z" />
+</vector>

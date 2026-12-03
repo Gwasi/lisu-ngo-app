@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The name a person sees under the icon and in Settings > Apps. It was a hard-coded
+         android:label="Lisu" in the manifest; a resource is what allows the launcher name and
+         any later translation of it to agree with one another. -->
+    <string name="app_name">Lisu Ngo</string>
+</resources>

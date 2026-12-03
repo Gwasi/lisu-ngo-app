@@ -1,0 +1,16 @@
+# Gradle and the Android SDK put generated things here; none of it is source.
+build/
+.gradle/
+.local/
+app/build/
+lisukit/build/
+.cxx/
+
+# Machine-local: which SDK this Mac has, and where the release keystore is.
+local.properties
+keystore.properties
+keystore/
+
+# Written by stamp_build.sh on every build, so it changes for reasons that are not a source
+# change. The build id travels inside the app itself.
+build_number.txt

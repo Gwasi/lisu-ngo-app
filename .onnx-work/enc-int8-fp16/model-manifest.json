@@ -1,0 +1,129 @@
+{
+  "check": {
+    "fp32": {
+      "beam4_failures": [
+        "And there was evening, and there was morning: differs at 6 of 145 (got [237, 150, 191, 35], wanted [35, 237, 150, 155])",
+        "Then God said, \"Let us make mankind in our i: differs at 9 of 353 (got [164, 237, 150, 180], wanted [152, 237, 150, 178])",
+        "Later she gave birth to his brother Abel. No: differs at 20 of 199 (got [175, 237, 150, 181], wanted [167, 35, 237, 150])",
+        "Altogether, Lamech lived a total of 777 year: differs at 164 of 205 (got [152, 237, 150, 180], wanted [163, 237, 150, 192])",
+        "The Lord saw how great the wickedness of the: differs at 2 of 355 (got [161, 237, 150, 182], wanted [177, 35, 237, 150])",
+        "So the Lord said, \"I will wipe from the face: differs at 99 of 337 (got [165, 237, 150, 178], wanted [169, 237, 150, 185])"
+      ],
+      "beam4_tokens_matching_recorded": "1/24",
+      "decoder_max_relative_error_vs_torch": 0.0,
+      "directory": "fp32",
+      "encoder_max_relative_error_vs_torch": 0.0,
+      "failures": [],
+      "graph_failures": [],
+      "greedy_tokens_matching_fp32": "n/a (this is fp32)",
+      "greedy_tokens_matching_fp32_graphs": "n/a",
+      "greedy_tokens_matching_recorded": "1/24",
+      "recorded_failures": [
+        "And there was evening, and there was morning: differs at 6 of 114 (got [237, 150, 191, 35], wanted [35, 237, 150, 155])",
+        "Then God said, \"Let us make mankind in our i: differs at 2 of 430 (got [153, 237, 150, 182], wanted [173, 237, 150, 183])",
+        "Later she gave birth to his brother Abel. No: differs at 62 of 275 (got [154, 237, 150, 186], wanted [153, 237, 150, 185])",
+        "After he became the father of Enoch, Jared l: differs at 81 of 167 (got [59, 51, 51, 35], wanted [237, 150, 165, 35])",
+        "Altogether, Lamech lived a total of 777 year: differs at 13 of 195 (got [165, 237, 150, 178], wanted [175, 237, 150, 181])",
+        "The Lord saw how great the wickedness of the: differs at 16 of 340 (got [178, 237, 150, 191], wanted [192, 35, 237, 150])"
+      ],
+      "recorded_rows": 24,
+      "sentences": 3
+    },
+    "shipped": {
+      "beam4_failures": [
+        "And there was evening, and there was morning: differs at 6 of 145 (got [237, 150, 191, 35], wanted [35, 237, 150, 155])",
+        "Then God said, \"Let us make mankind in our i: differs at 9 of 353 (got [164, 237, 150, 180], wanted [152, 237, 150, 178])",
+        "Later she gave birth to his brother Abel. No: differs at 20 of 199 (got [175, 237, 150, 181], wanted [167, 35, 237, 150])",
+        "After he became the father of Enoch, Jared l: differs at 76 of 156 (got [161, 237, 150, 181], wanted [169, 237, 150, 175])",
+        "Altogether, Lamech lived a total of 777 year: differs at 13 of 205 (got [165, 237, 150, 178], wanted [175, 237, 150, 181])",
+        "The Lord saw how great the wickedness of the: differs at 2 of 355 (got [175, 237, 150, 179], wanted [177, 35, 237, 150])"
+      ],
+      "beam4_tokens_matching_recorded": "0/24",
+      "decoder_max_relative_error_vs_torch": 0.00019,
+      "directory": "enc-int8-fp16",
+      "encoder_max_relative_error_vs_torch": 0.16614,
+      "failures": [
+        "enc-int8-fp16: In the beginning God created the heaven ... tokens differ from fp32 at 23"
+      ],
+      "graph_failures": [
+        "And there was evening, and there was morning: differs at 38 of 125 (got [164, 237, 150, 182], wanted [163, 237, 150, 175])",
+        "Then God said, \"Let us make mankind in our i: differs at 9 of 280 (got [164, 237, 150, 180], wanted [152, 237, 150, 178])",
+        "Later she gave birth to his brother Abel. No: differs at 62 of 292 (got [153, 237, 150, 185], wanted [154, 237, 150, 186])",
+        "After he became the father of Enoch, Jared l: differs at 76 of 156 (got [161, 237, 150, 181], wanted [169, 237, 150, 175])",
+        "Altogether, Lamech lived a total of 777 year: differs at 36 of 191 (got [165, 237, 150, 178], wanted [169, 237, 150, 175])",
+        "The Lord saw how great the wickedness of the: differs at 13 of 288 (got [165, 237, 150, 178], wanted [162, 237, 150, 178])"
+      ],
+      "greedy_tokens_matching_fp32": "2/3",
+      "greedy_tokens_matching_fp32_graphs": "1/24",
+      "greedy_tokens_matching_recorded": "0/24",
+      "recorded_failures": [
+        "And there was evening, and there was morning: differs at 6 of 114 (got [237, 150, 191, 35], wanted [35, 237, 150, 155])",
+        "Then God said, \"Let us make mankind in our i: differs at 2 of 430 (got [153, 237, 150, 182], wanted [173, 237, 150, 183])",
+        "Later she gave birth to his brother Abel. No: differs at 82 of 275 (got [35, 237, 150, 162], wanted [48, 237, 150, 147])",
+        "After he became the father of Enoch, Jared l: differs at 76 of 167 (got [161, 237, 150, 181], wanted [169, 237, 150, 175])",
+        "Altogether, Lamech lived a total of 777 year: differs at 13 of 195 (got [165, 237, 150, 178], wanted [175, 237, 150, 181])",
+        "The Lord saw how great the wickedness of the: differs at 13 of 340 (got [165, 237, 150, 178], wanted [162, 237, 150, 192])"
+      ],
+      "recorded_rows": 24,
+      "sentences": 3
+    }
+  },
+  "checkpoint": "checkpoints_words_r35/best",
+  "checkpoint_sha256": "d1af4e21e186f78df0eeae3b7a4094311cbe5359c6e79c585f8856e0d8740f59",
+  "config": "config.json",
+  "decoder": {
+    "file": "decoder_model.onnx",
+    "inputs": [
+      "input_ids",
+      "encoder_hidden_states",
+      "encoder_attention_mask",
+      "past_key_values.0.key",
+      "past_key_values.0.value",
+      "past_key_values.1.key",
+      "past_key_values.1.value",
+      "past_key_values.2.key",
+      "past_key_values.2.value",
+      "past_key_values.3.key",
+      "past_key_values.3.value"
+    ],
+    "outputs": [
+      "logits",
+      "new_past_key_values.0.key",
+      "new_past_key_values.0.value",
+      "new_past_key_values.1.key",
+      "new_past_key_values.1.value",
+      "new_past_key_values.2.key",
+      "new_past_key_values.2.value",
+      "new_past_key_values.3.key",
+      "new_past_key_values.3.value"
+    ]
+  },
+  "encoder": {
+    "file": "encoder_model.onnx",
+    "inputs": [
+      "input_ids",
+      "attention_mask"
+    ],
+    "outputs": [
+      "encoder_hidden_states"
+    ]
+  },
+  "files": [
+    {
+      "bytes": 217952996,
+      "name": "encoder_model.onnx",
+      "sha256": "745b5c25f3499ae1e189f6a4073edf5e7dcf9fb44775c5098d015bdcf0ec7e47"
+    },
+    {
+      "bytes": 165173621,
+      "name": "decoder_model.onnx",
+      "sha256": "eb0bcf6cdc8e54d6ac15f943f16d9b2604476a2158f0354cb17684b1330390eb"
+    },
+    {
+      "bytes": 356,
+      "name": "config.json",
+      "sha256": "1fc0306e2bf1e4036a306e26d2cba8e04656ce3f928effd92b0f1fa78ac02ea1"
+    }
+  ],
+  "quantization": "encoder-int8-fp16"
+}
