@@ -1,0 +1,22 @@
+Lisu Ngo for Android
+
+This application ships model weights that are a Derivative Work of ByT5-small
+(https://huggingface.co/google/byt5-small; upstream code
+https://github.com/google-research/byt5), which Google licenses under the Apache
+License, Version 2.0. The full text is in `LICENSE` here, and inside the packaged
+app at `app/src/main/assets/model/LICENSE-Apache-2.0.txt` -- an Object-form
+distribution has to carry the license with it, not merely point at it.
+
+The modification is the fine-tuning on Lisu translation data and the export to two
+ONNX graphs. That work is ours; the base weights and their attribution are Google's.
+`app/src/main/assets/model/model-manifest.json` records the checkpoint the graphs
+were exported from and the SHA-256 the app checks them against, so it is possible to
+tell which weights a given build carries.
+
+Apache-2.0 grants no rights in Google's names or marks, so "ByT5" here is a
+description of where the model came from and not a claim of affiliation or
+endorsement.
+
+The training corpus is a separate matter and is not distributed with this app: its
+provenance is not fully recorded, so a model rebuilt from it is not something that
+can be republished.

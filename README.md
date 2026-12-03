@@ -66,3 +66,16 @@ installed one when the signing keys differ.
 between, rather than a stub model under instrumentation, so a wrong APK cannot pass it.
 `MODEL.md` records why the shipped graphs are fp16 rather than int8: int8 changes the
 generated Lisu, and that was measured, not assumed.
+
+## Licence
+
+Apache-2.0 -- `LICENSE`, with the attribution in `NOTICE.txt`. That is the licence of
+`google/byt5-small`, and the weights this app ships are a derivative of it: fine-tuned
+on Lisu data, then exported to ONNX. Apache-2.0 lets you use, modify and redistribute
+that, commercially, provided the licence text and the attribution travel with the work
+-- which is why the packaged APK carries its own copy at
+`app/src/main/assets/model/LICENSE-Apache-2.0.txt` instead of only pointing at a URL.
+
+The training corpus is not under Apache-2.0 and is not distributed here. Its
+provenance is not fully recorded, so a model rebuilt from it is not something you can
+publish.
