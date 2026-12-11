@@ -37,14 +37,43 @@ change.
 what git should carry. Regenerate them from the training checkpoint:
 
 ```sh
-mlx/export_onnx_android.py --checkpoint checkpoints_words_r35/best
+mlx/export_onnx_android.py --checkpoint checkpoints_words_r35/best --quantize fp16
 ```
+
+The `--quantize fp16` flag is not optional decoration: the script's default (`perchannel`, an
+int8-family variant) was measured in `MODEL.md` to change the generated Lisu, and the app's own
+gold rows drop from 24/24 to 1/24 under it. Omitting the flag ships a broken translation.
+The script also deletes the whole assets directory at the start of every run without re-adding
+`NOTICE.txt` and `LICENSE-Apache-2.0.txt`; restore them afterwards with
+`git checkout -- android/app/src/main/assets/model/`.
 
 The app refuses to load graphs whose digests do not match
 `app/src/main/assets/model/model-manifest.json`, so an uncommitted graph cannot be
 silently wrong: it fails at startup and says which file it expected. `MODEL.md`
 records why the shipped graphs are fp16 rather than int8 -- int8 changes the
 generated Lisu, and that was measured, not assumed.
+
+## The unsure badge
+
+An answer can carry one line under its bubble: "⚠ unsure answer — check it" or
+"✓ model confident". It is the model's own uncertainty -- the log-probability of
+every byte it chose while decoding, recorded by LisuKit's decode loop -- read
+against a threshold that was validated on verses the model never trained on
+(`grammar/confidence.py` on the Python side measures which of the model's own
+numbers separate wrong answers from right ones, at which cut, with what precision
+and recall). Answers shorter than the calibration band, and answers measured
+against a threshold that belongs to a different checkpoint, get no badge at all:
+the meter stays silent rather than cry wolf or lie.
+
+The threshold ships as `app/src/main/assets/model/confidence-threshold.json`, an
+unchanged copy of `logs/confidence_threshold.json`, and it is applied only when
+its `checkpoint` path and its first sixteen hex digits of sha256 match
+`model-manifest.json` -- the same record the graphs' digests are verified
+against. A re-export without a re-validation therefore cannot put a stale badge
+on new answers. The rules themselves are `ConfidenceVerdict` in LisuKit, tested
+against the real threshold file in `ConfidenceTest`. Like `NOTICE.txt` in that
+directory, the file is deleted by `mlx/export_onnx_android.py` on every run and
+has to be copied back afterwards.
 
 ## Signing
 

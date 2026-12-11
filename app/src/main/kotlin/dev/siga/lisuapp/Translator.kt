@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Build
 import android.util.Log
 import dev.siga.lisukit.BanRules
+import dev.siga.lisukit.DecodeConfidence
 import dev.siga.lisukit.DecodeOptions
 import dev.siga.lisukit.NewWords
 import dev.siga.lisukit.Graphemes
@@ -246,6 +247,9 @@ class Translator(private val runner: dev.siga.lisukit.ByT5Runner) {
         var inputTokens = 0
         var outputTokens = 0
         var calls = 0
+        // What each model call measured about its own piece. A pinned gloss and a copied number
+        // never reach the model, so they never contribute a measurement here.
+        val confidences = ArrayList<DecodeConfidence>()
 
         for (block in blocks) {
             val pieces = ArrayList<String>()
@@ -276,6 +280,7 @@ class Translator(private val runner: dev.siga.lisukit.ByT5Runner) {
                     pieces.add(measured.text)
                     inputTokens += measured.inputTokens
                     outputTokens += measured.outputTokens
+                    confidences += measured.confidence
                     calls += 1
                 }
             }
@@ -289,7 +294,12 @@ class Translator(private val runner: dev.siga.lisukit.ByT5Runner) {
             "paragraph %d characters in %d model calls over %d blocks (%d numbered) -> %d tokens out"
                 .format(Graphemes.count(asked), calls, blocks.size, blocks.count { it.label.isNotEmpty() }, outputTokens),
         )
-        return Translation.Measured(assembled(answered, gaps), inputTokens, outputTokens)
+        return Translation.Measured(
+            assembled(answered, gaps),
+            inputTokens,
+            outputTokens,
+            DecodeConfidence.combine(confidences),
+        )
     }
 
     companion object {

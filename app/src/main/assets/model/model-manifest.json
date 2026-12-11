@@ -5,11 +5,11 @@
         "And there was evening, and there was morning: differs at 6 of 145 (got [237, 150, 191, 35], wanted [35, 237, 150, 155])",
         "Then God said, \"Let us make mankind in our i: differs at 9 of 353 (got [164, 237, 150, 180], wanted [152, 237, 150, 178])",
         "Later she gave birth to his brother Abel. No: differs at 20 of 199 (got [175, 237, 150, 181], wanted [167, 35, 237, 150])",
+        "Altogether, Lamech lived a total of 777 year: differs at 164 of 205 (got [152, 237, 150, 180], wanted [163, 237, 150, 192])",
         "The Lord saw how great the wickedness of the: differs at 2 of 355 (got [161, 237, 150, 182], wanted [177, 35, 237, 150])",
-        "So the Lord said, \"I will wipe from the face: differs at 99 of 337 (got [165, 237, 150, 178], wanted [169, 237, 150, 185])",
-        "But Noah found favor in the eyes of the Lord: differs at 48 of 96 (got [237, 150, 192, 35], wanted [35, 237, 150, 152])"
+        "So the Lord said, \"I will wipe from the face: differs at 99 of 337 (got [165, 237, 150, 178], wanted [169, 237, 150, 185])"
       ],
-      "beam4_tokens_matching_recorded": "2/24",
+      "beam4_tokens_matching_recorded": "1/24",
       "decoder_max_relative_error_vs_torch": 0.0,
       "directory": "fp32",
       "encoder_max_relative_error_vs_torch": 0.0,
@@ -17,7 +17,7 @@
       "graph_failures": [],
       "greedy_tokens_matching_fp32": "n/a (this is fp32)",
       "greedy_tokens_matching_fp32_graphs": "n/a",
-      "greedy_tokens_matching_recorded": "0/24",
+      "greedy_tokens_matching_recorded": "1/24",
       "recorded_failures": [
         "And there was evening, and there was morning: differs at 6 of 114 (got [237, 150, 191, 35], wanted [35, 237, 150, 155])",
         "Then God said, \"Let us make mankind in our i: differs at 2 of 430 (got [153, 237, 150, 182], wanted [173, 237, 150, 183])",
@@ -34,11 +34,11 @@
         "And there was evening, and there was morning: differs at 6 of 145 (got [237, 150, 191, 35], wanted [35, 237, 150, 155])",
         "Then God said, \"Let us make mankind in our i: differs at 9 of 353 (got [164, 237, 150, 180], wanted [152, 237, 150, 178])",
         "Later she gave birth to his brother Abel. No: differs at 20 of 199 (got [175, 237, 150, 181], wanted [167, 35, 237, 150])",
+        "Altogether, Lamech lived a total of 777 year: differs at 164 of 205 (got [152, 237, 150, 180], wanted [163, 237, 150, 192])",
         "The Lord saw how great the wickedness of the: differs at 2 of 355 (got [161, 237, 150, 182], wanted [177, 35, 237, 150])",
-        "So the Lord said, \"I will wipe from the face: differs at 99 of 337 (got [165, 237, 150, 178], wanted [169, 237, 150, 185])",
-        "But Noah found favor in the eyes of the Lord: differs at 48 of 96 (got [237, 150, 192, 35], wanted [35, 237, 150, 152])"
+        "So the Lord said, \"I will wipe from the face: differs at 99 of 337 (got [165, 237, 150, 178], wanted [169, 237, 150, 185])"
       ],
-      "beam4_tokens_matching_recorded": "2/24",
+      "beam4_tokens_matching_recorded": "1/24",
       "decoder_max_relative_error_vs_torch": 0.00019,
       "directory": "model",
       "encoder_max_relative_error_vs_torch": 0.0063,
@@ -46,15 +46,15 @@
         "model: In the beginning God created the heaven ... tokens differ from fp32 at 23"
       ],
       "graph_failures": [
-        "And there was evening, and there was morning: differs at 59 of 124 (got [156, 237, 150, 182], wanted [160, 35, 237, 150])",
-        "May God extend Japheth`s territory; may Japh: differs at 121 of 374 (got [151, 237, 150, 175], wanted [175, 48, 237, 150])",
-        "Before they had gone to bed, all the men fro: differs at 253 of 444 (got [161, 237, 150, 182], wanted [162, 237, 150, 182])",
-        "As soon as they had brought them out, one of: differs at 13 of 393 (got [164, 237, 150, 179], wanted [175, 237, 150, 181])",
-        "He said to them, \"If you are willing to let : differs at 453 of 760 (got [163, 237, 150, 183], wanted [177, 35, 237, 150])"
+        "And there was evening, and there was morning: differs at 59 of 125 (got [156, 237, 150, 182], wanted [160, 35, 237, 150])",
+        "May God extend Japheth`s territory; may Japh: differs at 121 of 375 (got [151, 237, 150, 175], wanted [175, 48, 237, 150])",
+        "Before they had gone to bed, all the men fro: differs at 253 of 445 (got [161, 237, 150, 182], wanted [162, 237, 150, 182])",
+        "As soon as they had brought them out, one of: differs at 13 of 394 (got [164, 237, 150, 179], wanted [175, 237, 150, 181])",
+        "He said to them, \"If you are willing to let : differs at 453 of 761 (got [163, 237, 150, 183], wanted [177, 35, 237, 150])"
       ],
       "greedy_tokens_matching_fp32": "2/3",
       "greedy_tokens_matching_fp32_graphs": "19/24",
-      "greedy_tokens_matching_recorded": "0/24",
+      "greedy_tokens_matching_recorded": "1/24",
       "recorded_failures": [
         "And there was evening, and there was morning: differs at 6 of 114 (got [237, 150, 191, 35], wanted [35, 237, 150, 155])",
         "Then God said, \"Let us make mankind in our i: differs at 2 of 430 (got [153, 237, 150, 182], wanted [173, 237, 150, 183])",

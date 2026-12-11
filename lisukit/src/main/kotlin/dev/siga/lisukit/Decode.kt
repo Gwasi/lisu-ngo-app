@@ -83,6 +83,17 @@ interface BanRules {
     }
 }
 
+/**
+ * One generation's answer and its own measurement of it: the tokens, and the log-probability
+ * the search attached to each of them as it chose. [Decoder.generateMeasured] returns this; the
+ * badge under a chat bubble is decided from [confidence], while the parity runs and the self
+ * test call [Decoder.generate], which keeps the tokens and throws the measurement away.
+ */
+data class Generation(
+    val tokens: List<Int>,
+    val confidence: DecodeConfidence,
+)
+
 object Decoder {
     /** What a banned logit becomes. */
     const val BANNED: Double = -1e30
@@ -101,7 +112,19 @@ object Decoder {
         inputIds: IntArray,
         options: DecodeOptions = DecodeOptions(),
         bans: BanRules = BanRules.NONE,
-    ): List<Int> {
+    ): List<Int> = generateMeasured(runner, inputIds, options, bans).tokens
+
+    /**
+     * The same generation, keeping the numbers: the tokens, plus one log-probability per step --
+     * the log-softmax of the row the choice came from, read at the token chosen. See
+     * [DecodeConfidence] for what the summary means and what is left out of it.
+     */
+    fun generateMeasured(
+        runner: ByT5Runner,
+        inputIds: IntArray,
+        options: DecodeOptions = DecodeOptions(),
+        bans: BanRules = BanRules.NONE,
+    ): Generation {
         val encoderStates = runner.encode(inputIds)
         return if (options.beam == 1) {
             greedy(runner, encoderStates, options, bans)
@@ -143,10 +166,16 @@ object Decoder {
         encoderStates: FloatArray,
         options: DecodeOptions,
         bans: BanRules,
-    ): List<Int> {
+    ): Generation {
         val history = mutableListOf(options.decoderStartTokenId)
+        // One log-probability per step, in the order chosen -- the semantics of
+        // `per_token_stats`: the start token is fed and never chosen, so it contributes nothing,
+        // and the step that chose EOS is the last one recorded, because its log-probability was
+        // measured like every other.
+        val logProbs = mutableListOf<Double>()
         var tokens: List<IntArray> = listOf(intArrayOf(options.decoderStartTokenId))
         var past: PastState? = null
+        val vocab = runner.config.vocabSize
         for (iteration in 0 until options.maxNewTokens) {
             val step = step(runner, tokens, encoderStates, past)
             past = step.past
@@ -158,11 +187,16 @@ object Decoder {
                 for (bad in bans.bannedBytes(history.toList())) logits[bad] = BANNED
             }
             val next = argMax(logits)
+            // The log-probability of the chosen byte over the same row the choice came from. A
+            // banned token sits at BANNED = -1e30, so exp() underflows it out of the sum and the
+            // normalisation runs over the tokens still allowed -- which is what `per_token_stats`
+            // measures once `LisuByteProcessor` has run over the scores.
+            logProbs.add(logSoftMax(logits, 1, vocab)[next])
             history.add(next)
             tokens = listOf(intArrayOf(next))
             if (next == options.eosTokenId) break
         }
-        return history.drop(1)
+        return Generation(history.drop(1), DecodeConfidence.of(logProbs))
     }
 
     /**
@@ -225,7 +259,7 @@ object Decoder {
         encoderStates: FloatArray,
         options: DecodeOptions,
         bans: BanRules,
-    ): List<Int> {
+    ): Generation {
         val beam = options.beam
         val vocab = runner.config.vocabSize
         val keep = 2 * beam                    // beams_to_keep: one spare per end token
@@ -235,10 +269,16 @@ object Decoder {
         // arrays: Swift's value-type arrays give each row its own storage the moment it is written.
         var runningSeq = Array(beam) { IntArray(maxLen) { options.padTokenId } }
         for (row in 0 until beam) runningSeq[row][0] = options.decoderStartTokenId
+        // runningLogp[row] is the log-probability the search attached to each of those tokens as
+        // it chose them, kept beside the tokens so the winning path can be read back at the end:
+        // one log-probability per step, the same numbers `candidate` below ranked with. Position 0
+        // is the start token, which was fed and never chosen, and holds 0.0.
+        var runningLogp = Array(beam) { DoubleArray(maxLen) }
         var runningScore = DoubleArray(beam) { UNREACHABLE }
         runningScore[0] = 0.0                 // only row 0 is a real hypothesis at step 0
 
         var finishedSeq = Array(beam) { IntArray(maxLen) { options.padTokenId } }
+        var finishedLogp = Array(beam) { DoubleArray(maxLen) }
         var finishedScore = DoubleArray(beam) { UNREACHABLE }
         var finishedLength = IntArray(beam)
         var finishedDone = BooleanArray(beam)
@@ -279,6 +319,14 @@ object Decoder {
             val tokensOut = order.map { it % vocab }
             val candidateSeq = parents.map { runningSeq[it].copyOf() }
             for (row in 0 until keep) candidateSeq[row][current] = tokensOut[row]
+            // The log-probabilities beside those sequences: each candidate carries its parent's
+            // history plus the entry the parent's row gave the new token. That entry is the very
+            // number `candidate` added to the running score, so what gets recorded is what the
+            // search believed when it chose.
+            val candidateLogp = Array(keep) { row ->
+                runningLogp[parents[row]].copyOf()
+                    .also { it[current] = logProb[parents[row] * vocab + tokensOut[row]] }
+            }
             val candidateScore = order.map { candidate[it] }
 
             // StoppingCriteriaList for generate(): end-of-sequence, or the length cap
@@ -289,16 +337,19 @@ object Decoder {
             val blocked = DoubleArray(keep) { if (hits[it]) UNREACHABLE else candidateScore[it] }
             val pick = topK(blocked, beam)
             runningSeq = pick.map { candidateSeq[it] }.toTypedArray()
+            runningLogp = pick.map { candidateLogp[it] }.toTypedArray()
             runningScore = DoubleArray(beam) { blocked[pick[it]] }
             val bornFrom = IntArray(beam) { parents[pick[it]] }
 
             val divisor = penalty(current, options.lengthPenalty)
             val mergedScore = ArrayList<Double>(beam + keep)
             val mergedSeq = ArrayList<IntArray>(beam + keep)
+            val mergedLogp = ArrayList<DoubleArray>(beam + keep)
             val mergedDone = ArrayList<Boolean>(beam + keep)
             val mergedLength = ArrayList<Int>(beam + keep)
             mergedScore.addAll(finishedScore.toList())
             mergedSeq.addAll(finishedSeq)
+            mergedLogp.addAll(finishedLogp)
             mergedDone.addAll(finishedDone.toList())
             mergedLength.addAll(finishedLength.toList())
             for (row in 0 until keep) {
@@ -306,12 +357,14 @@ object Decoder {
                 val score = if (unsatisfied && justFinished) candidateScore[row] / divisor else UNREACHABLE
                 mergedScore.add(score)
                 mergedSeq.add(candidateSeq[row])
+                mergedLogp.add(candidateLogp[row])
                 mergedDone.add(justFinished)
                 mergedLength.add(current + 1)
             }
             val best = topK(mergedScore.toDoubleArray(), beam)
             finishedScore = DoubleArray(beam) { mergedScore[best[it]] }
             finishedSeq = Array(beam) { mergedSeq[best[it]] }
+            finishedLogp = Array(beam) { mergedLogp[best[it]] }
             finishedDone = BooleanArray(beam) { mergedDone[best[it]] }
             finishedLength = IntArray(beam) { mergedLength[best[it]] }
 
@@ -333,7 +386,13 @@ object Decoder {
         }
 
         val winner = topK(finishedScore, 1)[0]
-        return finishedSeq[winner].toList().subList(0, finishedLength[winner]).drop(1)
+        val tokens = finishedSeq[winner].toList().subList(0, finishedLength[winner]).drop(1)
+        // The winning path's own log-probabilities, cut and dropped exactly like the tokens above:
+        // one per step, the step that chose EOS included, the start token out. The arrays were
+        // kept in lockstep -- every place a token was copied, its log-probability was copied with
+        // it -- so the two lists line up entry for entry.
+        val logProbs = finishedLogp[winner].toList().subList(0, finishedLength[winner]).drop(1)
+        return Generation(tokens, DecodeConfidence.of(logProbs))
     }
 }
 
@@ -353,8 +412,14 @@ interface ServedRules {
 /** The whole served path: normalize the fragment, tokenize, generate, decode, trim a duplicated tail. Same order as sample.py on the Desktop builds. */
 object Translation {
     /** The same call, keeping the numbers: a response time without the token count it produced is
-     * not a rate, and the chat screen quotes both. */
-    data class Measured(val text: String, val inputTokens: Int, val outputTokens: Int)
+     * not a rate, and the chat screen quotes both. [confidence] is what the model's own decoding
+     * measured about this answer -- the badge under the bubble is decided from it. */
+    data class Measured(
+        val text: String,
+        val inputTokens: Int,
+        val outputTokens: Int,
+        val confidence: DecodeConfidence = DecodeConfidence.EMPTY,
+    )
 
     fun translate(
         text: String,
@@ -395,11 +460,12 @@ object Translation {
         // every other fragment.
         val asked = rules.question(text)
         val ids = tokenizer.encode(asked)
-        val generated = Decoder.generate(runner, ids, options, bans)
+        val generated = Decoder.generateMeasured(runner, ids, options, bans)
         return Measured(
-            rules.collapseRepeatedOutput(tokenizer.decode(generated.toIntArray())),
+            rules.collapseRepeatedOutput(tokenizer.decode(generated.tokens.toIntArray())),
             ids.size,
-            generated.size,
+            generated.tokens.size,
+            generated.confidence,
         )
     }
 }

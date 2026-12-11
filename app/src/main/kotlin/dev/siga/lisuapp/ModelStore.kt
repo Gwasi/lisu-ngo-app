@@ -1,6 +1,7 @@
 package dev.siga.lisuapp
 
 import android.content.Context
+import dev.siga.lisukit.ThresholdFile
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -80,11 +81,33 @@ object ModelAssets {
     const val MANIFEST = "model-manifest.json"
     const val DIRECTORY = "model"
 
+    /**
+     * The validated confidence threshold that ships beside the graphs -- an unchanged copy of
+     * `logs/confidence_threshold.json`. Not part of the manifest: it describes a measurement, not
+     * the model's bytes, and [ModelStore.prepare] copies and digests only the manifest's files. A
+     * build without it is a valid build -- the badge stays silent, which is what UNVALIDATED is
+     * for. Note that `mlx/export_onnx_android.py` deletes this whole directory on every run; the
+     * file has to be copied back with the NOTICE and licence, like they are.
+     */
+    const val CONFIDENCE_THRESHOLD = "model/confidence-threshold.json"
+
     private val json = Json { ignoreUnknownKeys = true }
 
     fun manifest(context: Context): ModelManifest {
         val text = context.assets.open(MANIFEST).use { it.readBytes().decodeToString() }
         return json.decodeFromString<ModelManifest>(text)
+    }
+
+    /**
+     * The threshold asset as parsed, or null: absent, unreadable, or not the shape the verdict
+     * needs. Silence is the correct fallback for a missing badge, so nothing here throws.
+     */
+    fun confidenceThreshold(context: Context): ThresholdFile? = try {
+        ThresholdFile.parse(
+            context.assets.open(CONFIDENCE_THRESHOLD).use { it.readBytes().decodeToString() }
+        )
+    } catch (_: Exception) {
+        null
     }
 
     fun sha256(file: File): String {

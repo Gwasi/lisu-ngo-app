@@ -1,0 +1,14 @@
+{
+ "feature": "logp_mean",
+ "cut": -0.0779,
+ "higher_is_confident": true,
+ "precision": 0.63,
+ "recall": 0.412,
+ "bad_chrf": 35.0,
+ "flag_fraction": 0.25,
+ "min_len": 12,
+ "min_len_note": "calibration band carried from the 10 Dec probe cross-check: answers shorter than 12 characters are not scored; on short answers the byte-certainty of wrong and right overlaps and every wrong probe is short",
+ "checkpoint": "checkpoints_words_r35/best",
+ "checkpoint_sha256_16": "d1af4e21e186f78d",
+ "validated_at": "2026-12-10T20:00:37-0700"
+}

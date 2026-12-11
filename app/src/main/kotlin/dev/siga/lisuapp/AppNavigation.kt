@@ -41,10 +41,13 @@ import dev.siga.lisukit.ChatMessage
 import dev.siga.lisukit.ChatRole
 import dev.siga.lisukit.ChatSession
 import dev.siga.lisukit.ChatStore
+import dev.siga.lisukit.ConfidenceVerdict
+import dev.siga.lisukit.DecodeConfidence
 import dev.siga.lisukit.DecodeOptions
 import dev.siga.lisukit.Numbers
 import dev.siga.lisukit.NewWordsMatch
 import dev.siga.lisukit.Scan
+import dev.siga.lisukit.ThresholdFile
 import java.util.Locale
 import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
@@ -70,6 +73,23 @@ class ChatRuntime(
 
     /** The shipped model's own description, as `model-manifest.json` recorded it. */
     val manifest: ModelManifest? = runCatching { ModelAssets.manifest(context) }.getOrNull()
+
+    /** The validated confidence threshold that ships beside the graphs, or null when there is none. */
+    private val confidenceThreshold: ThresholdFile? = ModelAssets.confidenceThreshold(context)
+
+    /**
+     * Whether the threshold was validated on the checkpoint this build serves: the same
+     * checkpoint path and the same first sixteen hex digits of its sha256, both from
+     * `model-manifest.json`. A threshold for a different model is exactly the silent lie the
+     * badge exists to prevent, so a mismatch refuses it and the app draws nothing.
+     */
+    private val identityMatches: Boolean = run {
+        val threshold = confidenceThreshold
+        val shipped = manifest
+        threshold != null && shipped != null &&
+            threshold.checkpoint == shipped.checkpoint &&
+            threshold.checkpointSha25616 == shipped.checkpointSha256.take(16)
+    }
 
     var busy by mutableStateOf(false)
         internal set
@@ -167,6 +187,8 @@ class ChatRuntime(
         val options = DecodeOptions()
         val blocks = Scan.blocks(body)
         val done = ArrayList<String>()
+        // One measurement per model call; the badge reads the answer as a whole.
+        val confidences = ArrayList<DecodeConfidence>()
 
         fun stats(seconds: Double, input: Int, output: Int, warning: String? = null): ChatMessage {
             val stats = dev.siga.lisukit.ChatStats(
@@ -208,6 +230,7 @@ class ChatRuntime(
                     totalInput += measured.inputTokens
                     totalOutput += measured.outputTokens
                     totalSeconds += (System.nanoTime() - started) / 1_000_000_000.0
+                    confidences += measured.confidence
                     pieces.add(measured.text)
                     store.replace(
                         stats(totalSeconds, totalInput, totalOutput).let {
@@ -235,8 +258,26 @@ class ChatRuntime(
             seconds = totalSeconds,
         )
         finalStats.warning = numberWarning(body, answer)
+        // The badge is decided once, here, against the answer as a whole: the same combination
+        // `translate_confident` applies to a paragraph's pieces, and the length the calibration
+        // band was measured on -- characters, counted the way Python's `len` counts them.
+        val confidence = DecodeConfidence.combine(confidences)
+        val verdict = ConfidenceVerdict.verdict(
+            logpMean = confidence.logpMean,
+            logpP10 = confidence.logpP10,
+            logpMin = confidence.logpMin,
+            lisuLength = answer.codePointCount(0, answer.length),
+            threshold = confidenceThreshold,
+            identityMatches = identityMatches,
+        )
         store.replace(
-            ChatMessage(id = answerId, role = ChatRole.LISU, text = answer, stats = finalStats, pending = false),
+            ChatMessage(
+                id = answerId,
+                role = ChatRole.LISU,
+                text = answer,
+                stats = finalStats,
+                pending = false,
+            ).also { it.confidence = verdict },
             sessionId,
         )
     }

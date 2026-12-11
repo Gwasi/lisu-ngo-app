@@ -31,6 +31,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -40,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import dev.siga.lisukit.AppTheme
 import dev.siga.lisukit.ChatMessage
 import dev.siga.lisukit.ChatRole
+import dev.siga.lisukit.ConfidenceVerdict
 
 /**
  * One bubble and the line under it -- the Android shape of `BubbleView.swift`.
@@ -197,7 +200,8 @@ fun BubbleView(
 }
 
 /**
- * The row under the bubble: a warning if there is one, then the measured line, then copy.
+ * The row under the bubble: a warning if there is one, then the model's own uncertainty about
+ * the answer, then the measured line, then copy.
  *
  * On an English message there is nothing measured, so the row is only the copy button -- which is
  * what iOS shows, because the numbers describe an answer and not a question.
@@ -210,7 +214,8 @@ private fun caption(
 ) {
     val stats = message.stats
     val warning = stats?.warning
-    if (warning == null && stats == null && message.pending) return
+    val confidence = message.confidence
+    if (warning == null && stats == null && confidence == null && message.pending) return
 
     Row(
         modifier = Modifier.padding(horizontal = 6.dp),
@@ -226,6 +231,7 @@ private fun caption(
                 )
             }
         }
+        confidenceBadge(confidence)
         stats?.let {
             Text(
                 text = it.label,
@@ -254,6 +260,31 @@ private fun caption(
             }
         }
     }
+}
+
+/**
+ * The model's own uncertainty about this answer, when the validated threshold says the score
+ * means something. NOT_SCORED and UNVALIDATED draw nothing -- that silence is the point: an
+ * answer measured outside the calibration band, or measured against a threshold that belongs to
+ * a different checkpoint, gets no opinion rather than an invented one. The words are the ones
+ * the workbench in `static/ui.html` shows; the colours are the iOS system green and red, the
+ * same hardcoded pair the warning line above uses for system orange.
+ */
+@Composable
+private fun confidenceBadge(verdict: ConfidenceVerdict.Verdict?) {
+    val decided = verdict ?: return
+    val (text, color) = when (decided.kind) {
+        ConfidenceVerdict.Kind.CONFIDENT -> "✓ model confident" to Color(0xFF34C759)
+        ConfidenceVerdict.Kind.UNSURE -> "⚠ unsure answer — check it" to Color(0xFFFF3B30)
+        ConfidenceVerdict.Kind.NOT_SCORED, ConfidenceVerdict.Kind.UNVALIDATED -> return
+    }
+    Text(
+        text = text,
+        style = TextStyle(fontSize = BubbleViewSpec.footnoteSize, color = color),
+        // Android has no hover tooltip; the why travels as the content description, so a screen
+        // reader hears the measurement the badge was decided from.
+        modifier = Modifier.semantics { contentDescription = "$text — ${decided.why}" },
+    )
 }
 
 private fun canCorrect(message: ChatMessage, sourceEnglish: String?): Boolean =

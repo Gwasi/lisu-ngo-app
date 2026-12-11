@@ -78,6 +78,15 @@ data class ChatMessage(
     var text: String,
     var stats: ChatStats? = null,
     var pending: Boolean = false,
+    /**
+     * The badge this answer earned -- the model's own uncertainty read against the validated
+     * threshold -- decided once, when the generation finished. Like `pending` this is a flag
+     * about the running app rather than about the transcript, so it is deliberately not one of
+     * the file's keys: a badge is a claim that ties this answer to the threshold validated for
+     * the model now serving, and a transcript reloaded after a new model ships must not wear
+     * the old model's badge.
+     */
+    var confidence: ConfidenceVerdict.Verdict? = null,
 )
 
 /** One chat in the sidebar. */
